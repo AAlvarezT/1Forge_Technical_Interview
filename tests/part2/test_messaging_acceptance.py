@@ -1,4 +1,6 @@
-"""Tres contratos de la Parte 2 — todos deben pasar con el agente corregido."""
+"""Contratos del agente de envíos con MockAPI."""
+
+import datetime as dt
 
 import pytest
 
@@ -39,3 +41,38 @@ def test_repeated_contact_receives_one_message():
     successful = agent.campana(contacts, [agent.Numero("+51900000999")], "Hola", api)
     assert successful == 1
     assert len(api.log) == 1
+
+
+def test_campaign_reopens_quota_for_a_sender_exhausted_yesterday():
+    sender = agent.Numero("+51900000999")
+    sender.ultimo_dia -= dt.timedelta(days=1)
+    sender.enviados_hoy = agent.LIMITE_DIARIO
+    api = MockAPI()
+    contacts = [{"telefono": "900000001"}, {"telefono": "900000002"}]
+
+    assert agent.campana(contacts, [sender], "Hola", api) == 2
+    assert sender.ultimo_dia == dt.date.today()
+    assert sender.enviados_hoy == 2
+    assert len(api.log) == 2
+
+
+def test_direct_send_respects_daily_quota():
+    sender = agent.Numero("+51900000999")
+    sender.enviados_hoy = agent.LIMITE_DIARIO
+    api = MockAPI()
+
+    assert agent.enviar(sender, "+51900000001", "Hola", api) is False
+    assert sender.enviados_hoy == agent.LIMITE_DIARIO
+    assert api.log == []
+
+
+def test_blocked_sender_stays_blocked_after_day_rollover():
+    sender = agent.Numero("+51900000999")
+    sender.bloqueado = True
+    sender.ultimo_dia -= dt.timedelta(days=1)
+    api = MockAPI()
+
+    assert agent.elegir_numero([sender]) is None
+    assert agent.enviar(sender, "+51900000001", "Hola", api) is False
+    assert sender.bloqueado
+    assert api.log == []
