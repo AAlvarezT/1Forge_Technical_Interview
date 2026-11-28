@@ -1,33 +1,10 @@
-# Preparación de entrega y revisión
+# Revisión en vivo
 
-## Antes de compartir
+1. **Scraper.** Ejecuta la demo 3 → 5 → 5 del [README](../README.md#demo-y-ejecución-completa). La URL permite saltar detalles guardados. El UPC identifica el registro en SQLite. Usa `python -m pytest -q tests/part1` para mostrar el backoff y la recuperación tras una interrupción simulada.
+2. **Agente.** Ejecuta `python -m pytest -v tests/part2`. El contador se reinicia antes de elegir un emisor. Tanto la selección como el envío directo comprueban el bloqueo y el cupo. La campaña deduplica por destino normalizado.
+3. **Enriquecimiento.** Abre el [diagrama](part3/enrichment.md). El LLM clasifica evidencia. El código comprueba la fuente, la cita y la relación con el RUC. Explica qué evidencia permitiría confirmar la línea exacta y cómo se compara con el 5% original.
+4. **Nemo.** Abre el [plan semanal](part4/product.md). Justifica las 13 h de contención y qué resultados se pueden verificar el viernes.
 
-- [ ] Corregir los bugs de la parte 2 y retirar los `xfail` resueltos.
-- [ ] Instalar en un entorno nuevo: `python -m pip install -e ".[dev]"`.
-- [ ] Ejecutar tests y checks de estilo; registrar resultados reales.
-- [ ] Verificar extracción completa, doble ejecución y recuperación tras interrupción.
-- [ ] Actualizar el estado del README y cualquier limitación pendiente.
-- [ ] Completar los documentos de partes 3 y 4.
-- [ ] Revisar que no se hayan versionado credenciales, bases ni información personal.
-- [ ] Si el repo es privado, pedir el usuario de GitHub del evaluador y confirmar acceso.
-- [ ] Enviar el enlace antes de la reunión acordada.
+Para ensayar un cambio en vivo, modifica `--delay` en la CLI o cambia `LIMITE_DIARIO` a 10 y adapta el test de frontera para intentar 11 envíos.
 
-## Puntos para explicar en vivo
-
-1. Dónde entra la configuración y cómo corre el programa.
-2. Cómo se obtiene cada campo y qué ocurre si el HTML cambia.
-3. Por qué el UPC evita duplicados y cómo se reanuda sin repetir detalles.
-4. Qué errores se reintentan y cuántas veces.
-5. Cómo demuestra cada test un bug del agente.
-6. Qué parte del diseño necesita un LLM y cuál es validación determinista.
-7. Qué evidencia permite aceptar un contacto y qué obliga a descartarlo.
-8. Qué cabe en 15 horas y cómo se comunica el alcance al cliente.
-
-## Registro de uso de IA
-
-El enunciado permite y espera IA. Completar con honestidad:
-
-- Herramientas utilizadas: pendiente de completar al cerrar la entrega.
-- En qué ayudaron: scaffolding inicial; añadir intervenciones posteriores.
-- Qué se ejecutó y verificó personalmente: pendiente.
-- Decisiones, correcciones y limitaciones que puedo explicar: pendiente.
+Se utilizó asistencia de IA para el scaffolding, la implementación, las pruebas y los borradores de diseño y producto.
