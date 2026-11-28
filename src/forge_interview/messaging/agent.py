@@ -18,6 +18,11 @@ class Numero:
         self.bloqueado = False
         self.ultimo_dia = dt.date.today()
 
+    def actualizar_dia(self, hoy):
+        if self.ultimo_dia != hoy:
+            self.enviados_hoy = 0
+            self.ultimo_dia = hoy
+
 
 def normalizar(tel):
     tel = tel.replace(" ", "").replace("-", "")
@@ -31,17 +36,21 @@ def normalizar(tel):
 
 
 def elegir_numero(numeros):
-    disponibles = [n for n in numeros if not n.bloqueado and n.enviados_hoy < LIMITE_DIARIO]
+    hoy = dt.date.today()
+    disponibles = []
+    for numero in numeros:
+        numero.actualizar_dia(hoy)
+        if not numero.bloqueado and numero.enviados_hoy < LIMITE_DIARIO:
+            disponibles.append(numero)
     if not disponibles:
         return None
     return random.choice(disponibles)
 
 
 def enviar(numero, destino, texto, api):
-    hoy = dt.date.today()
-    if numero.ultimo_dia != hoy:
-        numero.enviados_hoy = 0
-        numero.ultimo_dia = hoy
+    numero.actualizar_dia(dt.date.today())
+    if numero.bloqueado or numero.enviados_hoy >= LIMITE_DIARIO:
+        return False
     try:
         api.send_text(numero.telefono, destino, texto)
     except Exception as e:
