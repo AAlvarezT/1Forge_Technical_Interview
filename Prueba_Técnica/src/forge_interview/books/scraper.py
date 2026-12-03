@@ -1,4 +1,4 @@
-"""Recorre el catálogo y confirma cada libro válido en SQLite."""
+    """Recorre el catálogo y confirma cada libro válido en SQLite."""
 
 import logging
 import math
